@@ -3,19 +3,151 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Firebase Realtime Task Manager</title>
+  <title>Stock & Invoice System</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="container">
-    <h1>Firebase Task Manager</h1>
+  <div class="app-shell">
+    <header class="app-header no-print">
+      <div>
+        <h1>Stock & Invoice Manager</h1>
+        <p>Live Firebase Realtime Database</p>
+      </div>
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-target="invoices-tab">Invoices</button>
+        <button type="button" class="tab-btn" data-target="stock-tab">Stock / Inventory</button>
+      </nav>
+    </header>
 
-    <form id="task-form">
-      <input type="text" id="task-input" placeholder="Enter a new task..." required>
-      <button type="submit">Add Task</button>
-    </form>
+    <!-- ==================== TAB 1: INVOICES ==================== -->
+    <main id="invoices-tab" class="tab-panel active">
+      <div class="grid">
+        <!-- New Invoice Form -->
+        <section class="card no-print">
+          <h2>Create Invoice</h2>
+          <form id="invoice-form">
+            <div class="row">
+              <div class="field">
+                <label for="invoice-no">Invoice #</label>
+                <input type="text" id="invoice-no" value="INV-1001" required>
+              </div>
+              <div class="field">
+                <label for="invoice-date">Date</label>
+                <input type="date" id="invoice-date" required>
+              </div>
+            </div>
 
-    <ul id="task-list"></ul>
+            <div class="field">
+              <label for="client-name">Client / Customer Name</label>
+              <input type="text" id="client-name" placeholder="e.g. Acme Trading" required>
+            </div>
+
+            <div class="items-header">
+              <span>Line Items (Select from Stock)</span>
+              <button type="button" id="add-item-btn" class="btn-secondary">+ Add Item</button>
+            </div>
+
+            <div id="items-container"></div>
+
+            <div class="row">
+              <div class="field">
+                <label for="tax-rate">Tax (%)</label>
+                <input type="number" id="tax-rate" min="0" max="100" step="0.1" value="0">
+              </div>
+              <div class="field">
+                <label for="status">Status</label>
+                <select id="status">
+                  <option value="Unpaid">Unpaid</option>
+                  <option value="Paid">Paid</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="summary-box">
+              <div><span>Subtotal:</span><strong id="preview-subtotal">0.00</strong></div>
+              <div><span>Tax:</span><strong id="preview-tax">0.00</strong></div>
+              <div class="grand-total"><span>Total:</span><strong id="preview-total">0.00</strong></div>
+            </div>
+
+            <button type="submit" class="btn-primary full-width">Save Invoice & Deduct Stock</button>
+          </form>
+        </section>
+
+        <!-- Saved Invoices & Print Preview -->
+        <section class="card">
+          <div class="saved-header no-print">
+            <h2>Saved Invoices</h2>
+            <span id="invoice-count" class="badge">0</span>
+          </div>
+
+          <div id="invoices-list" class="list-stack no-print"></div>
+
+          <div id="print-sheet" class="print-sheet hidden">
+            <div class="print-actions no-print">
+              <button type="button" id="print-btn" class="btn-primary">Print Invoice</button>
+              <button type="button" id="close-print-btn" class="btn-secondary">Close</button>
+            </div>
+            <div id="print-content"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: STOCK ==================== -->
+    <main id="stock-tab" class="tab-panel no-print">
+      <div class="grid">
+        <!-- Add Stock Item Form -->
+        <section class="card">
+          <h2>Add New Stock Item</h2>
+          <form id="stock-form">
+            <div class="field">
+              <label for="stock-name">Item Name</label>
+              <input type="text" id="stock-name" placeholder="e.g. Wireless Mouse" required>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="stock-sku">SKU / Code (Optional)</label>
+                <input type="text" id="stock-sku" placeholder="e.g. WM-01">
+              </div>
+              <div class="field">
+                <label for="stock-price">Unit Price</label>
+                <input type="number" id="stock-price" min="0" step="0.01" placeholder="0.00" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="stock-qty">Opening Quantity</label>
+              <input type="number" id="stock-qty" min="0" step="1" value="10" required>
+            </div>
+
+            <button type="submit" class="btn-primary full-width">Add to Stock</button>
+          </form>
+        </section>
+
+        <!-- Live Stock Table -->
+        <section class="card">
+          <div class="saved-header">
+            <h2>Current Inventory</h2>
+            <span id="stock-count" class="badge">0 items</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="stock-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Price</th>
+                  <th>In Stock</th>
+                  <th>Adjust</th>
+                </tr>
+              </thead>
+              <tbody id="stock-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
 
   <script type="module" src="app.js"></script>
